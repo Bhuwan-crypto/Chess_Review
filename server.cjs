@@ -25,7 +25,16 @@ const server=http.createServer(async(req,res)=>{
  if(from==='null')res.setHeader('Access-Control-Allow-Origin','null')
  if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Methods':'GET'});res.end();return}
  if(req.method!=='GET'){res.writeHead(405);res.end();return}
- if(req.url==='/'||req.url==='/Chess%20Review.html'){
+ const resource=req.url.split('?')[0]
+ const assets=new Map([['/sw.js','text/javascript'],['/manifest.webmanifest','application/manifest+json'],
+   ...[180,192,512].map(n=>['/icon-'+n+'.png','image/png'])])
+ if(assets.has(resource)){
+   const file=path.join(__dirname,resource.slice(1))
+   if(!fs.existsSync(file)){res.writeHead(404);res.end();return}
+   res.writeHead(200,{'Content-Type':assets.get(resource)})
+   fs.createReadStream(file).pipe(res);return
+ }
+ if(resource==='/'||resource==='/index.html'||resource==='/Chess%20Review.html'){
    if(!fs.existsSync(page)){res.writeHead(404);res.end();return}
    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
    fs.createReadStream(page).pipe(res);return
