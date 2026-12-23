@@ -1,0 +1,21 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
+;(async()=>{const browser=await chromium.launch({channel:'chrome'})
+try{
+ const p=await browser.newPage(),errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ await p.goto(require('url').pathToFileURL(require('path').resolve('Chess Review.html')).href)
+ await p.waitForSelector('#start:enabled')
+ await p.evaluate(()=>{review=true;go(0);for(const sq of ['f2','f3','e7','e5','g2','g4','d8','h4'])pick(sq)})
+ await p.waitForFunction(()=>document.querySelectorAll('.tryMove .badge:not(.bolt)').length===4)
+ console.log(await p.locator('.tryMove .badge').evaluateAll(es=>es.map(e=>e.title)))
+ assert.equal(await p.locator('[data-square=h4] .badge').getAttribute('title'),'Best')
+ await p.getByRole('button',{name:'Undo',exact:true}).click()
+ assert.equal(await p.locator('[data-square=g4] .badge').getAttribute('title'),'Blunder')
+ await p.click('[title="Flip board"]')
+ assert.equal(await p.locator('[data-square=g4] .badge').getAttribute('title'),'Blunder')
+ await p.click('#start')
+ assert.equal(await p.locator('#variationGrade').count(),0)
+ assert.deepEqual(errors,[])
+ console.log('Fast variation, mate, undo, flip, return passed')
+}finally{await browser.close()}})()
+

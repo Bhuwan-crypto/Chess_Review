@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+*.log
+/preview.png
+/*-preview.png
+/settings-*.png
+Thumbs.db
+.DS_Store

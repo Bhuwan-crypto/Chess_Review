@@ -1,0 +1,11 @@
+Chess Review for Windows
+
+Double-click Start Chess Review.cmd. Keep the console window open while searching for games. This uses Node.js 20 or newer and an internet connection. Close the console to stop the local helper.
+
+Select vuwan_2077 to open your games. The list loads only when you select your name. It shows your most recent games while checking Chess.com for updates. Up to 12 recent games are available offline.
+
+Select Chess.com to search for another player by username or profile link. You can also paste a profile link in Import PGN. Only publicly archived games are available.
+
+Use the month and speed filters or browse with Older and Newer. Review opens a standard game and saves it to History. Select History to return to saved reviews and imported games in this browser.
+
+For offline PGN imports you can still open Chess Review.html directly. Keep using the same file location and browser for access to saved History.

@@ -1,0 +1,26 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
+(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{
+const p=await browser.newPage({deviceScaleFactor:0.6}),errors=[]
+p.setDefaultTimeout(7000)
+p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
+await p.goto(require('url').pathToFileURL(require('path').resolve('Chess Review.html')).href+'?flip=true&move=11')
+await p.waitForSelector('.coach')
+console.log(await p.locator('aside').innerText())
+assert.ok(await p.evaluate(()=>flip&&idx===11))
+await p.screenshot({path:'coach.png'})
+await p.click('text=Retry')
+const [from,to]=await p.evaluate(()=>[ev[idx-1].best.from,ev[idx-1].best.to])
+for(const sq of [from,to])await p.click('[data-square="'+sq+'"]')
+assert.match(await p.locator('.coach').innerText(),/top move/)
+await p.locator('.coach button').nth(1).click()
+await p.click('text=Play line')
+assert.ok(await p.evaluate(()=>step===1))
+await p.click('text=Return')
+assert.ok(await p.evaluate(()=>idx===11&&!mode))
+await p.click('#start')
+assert.ok(await p.evaluate(()=>idx>11&&grade(idx-1).k>=3))
+await p.click('#summary')
+assert.deepEqual(errors,[])
+console.log('Review passed')
+}finally{await browser.close()}})()
+
